@@ -1,0 +1,24 @@
+# Development-only Stage 3 pilot. Formal settings await researcher review.
+[training]
+epochs = 120
+min_epochs = 24
+patience = 18
+min_delta_m = 0.0005
+batch_size = 32
+learning_rate = 0.003
+final_lr_fraction = 0.08
+weight_decay = 0.001
+gradient_clip = 3.0
+threads = 1
+
+[physics]
+energy = 0.20
+drr = 0.05
+rotation = 0.03
+
+[design]
+budgets = [60, 120, 240, 480, 720, 960, 1200]
+pilot_seed = 32029
+formal_seeds = [331, 733, 1123, 1877, 2659]
+threshold_m = 0.20
+margin_m = 0.02

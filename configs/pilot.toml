@@ -1,0 +1,13 @@
+# ESC-50 3D pilot. Draw a new vector and one balanced RT/SNR condition per example.
+seed = 20261228
+sample_rate_hz = 16000
+scenes_per_category_fold = 2
+familiar_shapes = 2
+unseen_shapes = 2
+length_m = [5.5, 8.0]
+width_m = [5.5, 7.0]
+height_m = [2.7, 3.6]
+rt60_s = [0.2, 0.4, 0.6]
+snr_db = ["clean", 20, 5]
+interpolation = 4
+noise_kind = "white"

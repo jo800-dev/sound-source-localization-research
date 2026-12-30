@@ -1,0 +1,12 @@
+# Related work and sample counts
+
+The studies use different units. An original sound, a position, a simulated recording, and a labeled anchor need separate counts. No single number below establishes how much training data this project will require.
+
+| Study | What the authors counted | What transfers to this experiment |
+| --- | --- | --- |
+| [Deep Ranking-Based Sound Source Localization (2019), §4.2](https://chechiklab.biu.ac.il/~gal/Papers/WAASPA2019.pdf#page=3) | 1,920 examples, with 1,440 training, 240 validation and 240 test. One reported condition uses 10 labeled anchors. Training also uses 50,000 sampled triplets. | Closest to the label question. A small anchor count still uses relative order supervision and a much larger training set. The task is azimuth, not XYZ. Triplets are reused combinations. |
+| [Physics-informed neural network enhanced acoustic source identification via cross-spectral correlation of microphone array signals (2025), abstract](https://www.sciencedirect.com/science/article/pii/S0888327025007289) | The numerical study reports 50,000 samples in a reduced-data condition, 5% of its training data. | Useful precedent for a physical penalty and a reduced-label arm. This is a different source-identification task. A result at 5% of the data alone does not demonstrate a 95% saving at equal error. |
+| [Spatial LibriSpeech (2023), Table 2](https://www.isca-archive.org/interspeech_2023/sarabia23_interspeech.pdf#page=3) | 171,951 training and 49,505 test speech samples across 8,952 training and 4,970 test rooms. | Demonstrates the difference between sound count and room diversity. Direction and distance are evaluated separately, so their reported angular results cannot be read as 3D error in metres. |
+| [End-to-End 3-D Sound Source Localization from the Raw Waveform Based on Stereo Microphone Array (2026), §2.1](https://www.mdpi.com/1424-8220/26/8/2372) | 80 selected voice samples, 108 acoustic environments, 10,000 locations per environment and 1,080,000 four-channel examples. The reported 4:1 split implies 864,000 training and 216,000 validation examples. | Direct precedent for synthesizing many XYZ labels from comparatively few waveforms. It uses a tetrahedral array. Repeated simulations do not create new sound identities. |
+
+For the 3D ESC-50 pilot, a matched learning-curve design is described in [comparison.md](comparison.md). The main result should be the minimum confirmed label budget for a common target, with original upload counts, simulated position counts and validation labels all disclosed.

@@ -236,7 +236,7 @@ def test_two_placements_are_indivisible_at_every_budget(samples):
         with pytest.raises(ValueError, match="placement pair"):
             check_index(bad)
     with pytest.raises(ValueError):
-        split_for(rows, 331, 60, 1)
+        split_for(rows, 331, 61, 1)
     with pytest.raises(ValueError):
         split_for(samples.rows, 331, 2400, 1)
 

@@ -1,6 +1,10 @@
 # Recording and split conventions
 
-## Active Stage 3 data
+## Four-position development pilot
+
+See the [four-position protocol](../docs/four_positions.md) and [verified catalog](../runs/four-positions-v1/catalog/verified.json). Use the fold-aware reader in `ssl_research.four.data`. The 4,800 labeled positions and 7,500 auxiliary positions have separate catalogs. Only 5,000 auxiliary positions are eligible in a given fold. Never use the simulator audit as model input or combine this dataset with earlier recordings.
+
+## Previous Stage 3 data
 
 The [paired development design](../docs/paired_training.md) uses only blocks 1–3 from `runs/expanded/esc50-once`. Keep those 1,200 first placements in place. Their second simulations and combined 2,400-row learning cache live in `runs/stage3/two-positions/`. See [the paired ground truth](../runs/stage3/two-positions/development/ground_truth.csv). Audio and RIR paths in this table are relative to the project root. Each clip and every clip from its original upload stay within one block. Select whole pairs with the Stage 3 sampler. Block 4 contains 400 familiar-room test rows and block 5 contains 400 unseen-room test rows. Keep both separate from development.
 

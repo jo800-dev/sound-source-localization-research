@@ -15,6 +15,7 @@ import torch
 
 from ..generation import peak_mib
 from ..runs import sha256, write_json
+from . import semiloss
 from .audit import require
 from .model import CubeCNN, distances, position_loss
 from .physics import GROUPS, YAW, objective
@@ -25,7 +26,16 @@ def engine():
     folder = Path(__file__).parent
     sources = [
         folder / (name + ".py")
-        for name in ("train", "model", "physics", "protocol", "signals", "audit", "prepare")
+        for name in (
+            "train",
+            "model",
+            "physics",
+            "protocol",
+            "signals",
+            "audit",
+            "prepare",
+            "semiloss",
+        )
     ]
     sources.extend(folder.parent / (name + ".py") for name in ("learning", "design", "rooms"))
     return {
@@ -128,7 +138,13 @@ def trial(
 
 def _trial(data, folder, config, seed, budget, fold, group, shuffle, pause, refit_epochs):
     options = Settings(**config["training"])
-    require(group in GROUPS, "Unknown arm")
+    semi = config.get("semi")
+    require(group in (semiloss.ARMS if semi else GROUPS), "Unknown arm")
+    if semi:
+        require(
+            not shuffle and fold in (1, 2, 3) and budget in config["design"]["budgets"],
+            "Development only",
+        )
     require((fold == 0) == (refit_epochs is not None), "Refits need a fixed epoch count")
     if not fold:
         require(0 < refit_epochs <= options.epochs and not shuffle, "Invalid refit")
@@ -152,10 +168,21 @@ def _trial(data, folder, config, seed, budget, fold, group, shuffle, pause, refi
         fit_ids=[data.rows[i]["id"] for i in split.fit],
         valid_ids=[data.rows[i]["id"] for i in split.valid],
         directory=str(folder.resolve()),
-        active={k: config["physics"][k] for k in GROUPS[group]},
+        active={} if semi else {k: config["physics"][k] for k in GROUPS[group]},
         checkpoint="epoch.pt",
         parameters=sum(p.numel() for p in model.parameters()),
     )
+    unlab = None
+    if semi:
+        ids = semiloss.pool(data.rows, split) if group in ("U", "ST") else ()
+        if group in ("U", "ST"):
+            require(len(ids) > 0, "No unlabeled examples left")
+            unlab = semiloss.observations(data, ids)
+        setup["unlabeled_ids"] = [data.rows[i]["id"] for i in ids]
+        if group in ("T", "ST"):
+            setup["active"]["tdoa"] = semi["tdoa_weight"]
+        if ids:
+            setup["active"]["unlabeled"] = semi["unlabeled_weight"]
     identity = digest(setup)
     setup["id"] = identity
     spec = folder / "spec.json"
@@ -213,11 +240,24 @@ def _trial(data, folder, config, seed, budget, fold, group, shuffle, pause, refi
         rot_rng = torch.Generator().manual_seed(split.rng(f"rotations/{epoch}"))
         info = dict(epoch=epoch, lr=opt.param_groups[0]["lr"], order=digest(order.tolist()))
         sums = {}
-        for sub in order.split(options.batch_size):
+        if unlab is not None:
+            draws = semiloss.stream(split, len(ids), epoch)
+            info["unlabeled_order"] = digest(draws.tolist())
+            perturb = torch.Generator().manual_seed(split.rng(f"jitter/{epoch}"))
+        for step, sub in enumerate(order.split(options.batch_size)):
             subset = tuple(t.index_select(0, sub) for t in fit)
             rotation = YAW[int(torch.randint(len(YAW), (1,), generator=rot_rng))]
             opt.zero_grad(set_to_none=True)
-            total, components = objective(model, subset, group, config["physics"], rotation)
+            if semi:
+                extra = None
+                if unlab is not None:
+                    ix = draws.narrow(0, step * options.batch_size, len(sub))
+                    extra = tuple(t.index_select(0, ix) for t in unlab)
+                total, components = semiloss.objective(
+                    model, subset, group, semi, extra, perturb if extra else None
+                )
+            else:
+                total, components = objective(model, subset, group, config["physics"], rotation)
             total.backward()
             torch.nn.utils.clip_grad_norm_(
                 model.parameters(), options.gradient_clip, error_if_nonfinite=True

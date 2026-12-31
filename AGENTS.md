@@ -9,6 +9,14 @@
 
 ## Current stage
 
+**Completed 2026-12-31.** The [four-position pilot](docs/four_positions.md) is complete. Do not resume it. Read `runs/four-positions-v1/pilot-v1/validation/verified.json` for the combined audit of 70 original and two numerically recovered fits. The earlier worker progress count is stale. Preserve both original and recovery folders and their source hashes. Rebuild validation only with `.venv/bin/python scripts/report_four.py`. All four groups first reached 20 cm at 960 labels. Disclose severe late divergence in 15 C and 13 E1 fits. No new fits, refits or independent testing without fresh authorization.
+
+**2026-12-30 · Four positions.** The researcher authorized the full five-layout development render and starting the new CNNs, with no testing. Read [the four-position study](docs/four_positions.md) before working under `runs/four-positions-v1`. Check the log and progress files before resuming. Keep original uploads in one block, all four labels per selected clip together, and every validation upload out of the 5,000 eligible auxiliary positions. The C, E1, E2 and E3 objectives in `four/groups.py` and the four-position label budgets supersede the historical conventions below for this pilot only. Do not extend the pilot, run final refits, or open test partitions without fresh authorization.
+
+## Previous studies
+
+**Completed 2026-12-30.** The [semi-supervised development study](docs/semisupervised.md) with TDOA geometry and finer increments is complete. Do not restart it. All 885 new trials and 105 historical controls were verified. The masked pool comes exclusively from the two fitting blocks. Validation includes both placements of every selected clip in the third block. Rebuild with `.venv/bin/python -m ssl_research.stage3.semi_report`. C, T and ST first reached 20 cm at 900 labels, U at 1,200. Keep this exploratory result separate from the original selection. No final refits or testing.
+
 **Do not launch or resume any new training, including smaller increments, until the researcher explicitly authorizes it.** E12 (energy + DRR), E13 (energy + rotation) and E23 (DRR + rotation) are defined for a possible later study. The refinement module only previews the design. Exclude the stopped folder `runs/stage3/two-positions/exploratory-120-8` from analysis and future runs. Preserve the original 525 results.
 
 **Completed on 2026-12-29.** All 525 paired fits were verified. Read [the paired results](docs/paired_results.md). Do not rerun training. To rebuild the report use `.venv/bin/python -m ssl_research.stage3.paired_report`. The locked selection is a development outcome. No refits or test scoring have taken place.

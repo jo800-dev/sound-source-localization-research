@@ -2,6 +2,60 @@
 
 Add new dated entries above the existing history. Include the objective, changes, evidence, unresolved decisions and the next step.
 
+## 2026-12-31 · Finer development allocations
+
+Prepared the [96-label schedule](docs/four_positions.md) between 480 and 960. Four new budgets of 576, 672, 768 and 864 each add 24 matched fits. The [planned fits](runs/four-positions-v1/grid-96-v1/planned_fits.csv) exclude previously measured budgets. The existing pilot code and original recordings are unchanged. Ran `.venv/bin/python -m ssl_research.four_grid`, checked all 36 combinations of budget, seed and fold against the development reader, and verified that the original endpoint IDs and artifacts match. All ten focused tests in `tests/test_four_grid.py` and `tests/test_four.py` passed. Ruff checks passed.
+
+This is a schedule only. No new fits, refits or testing. The estimated 55–75 minutes of CPU work for 96 new fits needs researcher confirmation. Retain the pilot instability warning and use a separate run folder for follow-up work.
+
+## 2026-12-31 · Four-position CNN pilot complete
+
+Resumed after 62 completed fits using the original 8-worker CPU command. The original pool produced 70 completed fits. Reproduced FP32 gradient norm overflow on finite gradients in the 1,440-label, seed 32031, fold 3 C and E1 fits. Preserved both source checkpoints. Ran `.venv/bin/python -m ssl_research.four_recovery --resume C` and the same command for E1 under a separate run identity. The fallback used FP64 for overflowing norm calculations only, with the same clipping limit and finite-value checks. All 72 reached epoch 240. Both recovered selections are identical to the weights already saved before overflow. The original progress counter stalled at 64 and must not trigger another run.
+
+Ran `.venv/bin/python scripts/report_four.py`. [Combined verification](runs/four-positions-v1/pilot-v1/validation/verified.json) confirmed 18 matched sets, 72 exact validation replays and 23,040 distances. [Results](docs/four_positions.md) show the same first qualifying budget of 960 for all four groups. Late instability affected 15 C and 13 E1 fits, using final mean error above 10 m as a descriptive flag. No fits excluded. All 12 focused software tests passed with warnings as errors. Ruff checks passed. Investigate stability before requesting any further training. No final refit or independent testing.
+
+## 2026-12-31 · Four-position render verified
+
+Resumed the frozen plan after interruptions, first from 2,774 and then from 4,084 saved recordings. The 12-worker render finished at 12:16 Shanghai time. The [catalog](runs/four-positions-v1/catalog/verified.json) and `.venv/bin/python scripts/check_four.py` passed. All 12,300 recordings are saved locally (about 20 GiB including features and audits). The 4,800 labels cover 1,200 clips at four unique coordinates each. The additional 7,500 recordings have no coordinates in the learning catalog. The labeled and auxiliary pools contain 960 and 1,500 examples respectively per layout. The temporal filter accepts 3,706 labeled and 5,833 auxiliary recordings. Each fold has zero shared uploads between validation and either fitting pool. Replayed one FLAC from each pool and layout against its feature arrays. No test data used.
+
+Started the previously authorized CPU development pilot after verification with `.venv/bin/python -m ssl_research.four.pilot --execute --workers 8` and one thread per worker. See [study protocol](docs/four_positions.md). Keep all results separate from earlier experiments.
+
+## 2026-12-30 · Four-position development data and CNN pilot
+
+The researcher requested four placements per development clip, all audio retained, a separate auxiliary pool, and the four groups. They then authorized starting the new CNNs without testing. See [data, protocol and recovery](docs/four_positions.md). The first render stopped after 633 saved examples. Resumed the same plan at 19:23 Shanghai time on 12 CPU workers and started the catalog verifier. Frozen plan SHA256 `a92c61b6814e7f287bd79054f2eaf10f6e6a737b1e0b2307ab7e64e3baabedc9`. Never edit generator code in place or restart a live job.
+
+The generator, fold reader, objectives, 72-fit CPU pilot and validation audit are separate from earlier work. The plan audit confirmed 12,300 unique positions and both retained coordinates for all 1,200 clips. All 58 focused tests passed, including a synthetic interrupted training comparison. Check `runs/four-positions-v1/render.json`, then `catalog/verified.json` and `pilot-v1/progress.json` for status. No final refit or testing authorized.
+
+## 2026-12-30 · Constraint feasibility checks
+
+Ran `.venv/bin/python -m ssl_research.constraint_measure` on 2,400 development recordings and 30 earlier previews. Rendered 180 additional in-memory observations of two positions each from 18 distinct development uploads in all five rooms. Saved measurements in `runs/constraint-validation/20261230T053754Z-3622b9692f`. Ran the validation and plotting commands in [the diagnostic report](docs/constraint_checks.md). Verified 56,120 valid local perturbations across the three inventories. All 39 focused tests passed with warnings treated as errors. Ruff checks passed. No new training, test scoring, SRP-PHAT or multilateration.
+
+Temporal filtering retained 1,761 of 2,400 recordings. Seven-microphone directions were more consistent than six-microphone directions. Standalone curvature was weaker than the existing robust TDOA score. These are signal diagnostics only. Keep the supervised XYZ anchor and compare filtered temporal consistency first if training is separately authorized.
+
+## 2026-12-30 · Five fixed-array room layouts
+
+Completed the existing draft in `room_layouts.py` and added the [development preview CLI and floor plans](docs/room_layouts.md). The eight original microphone coordinates and channel order are enforced at room construction. The frozen shoebox simulator, labels, recordings, studies and both reserved partitions were left intact. No CNN training or testing. All 2,400 placements passed the five geometry checks. Original ground-truth SHA256 remained `3e4e3b5d4c00b13f3656df90c7b4af58c7b517b8d7c024b7269d1fe73a591f7e`.
+
+Ran `.venv/bin/python -m ssl_research.layout_preview --check-only` and `--all-decays`. The latter saved 30 previews of one development clip in `runs/layout-previews/20261230T053125Z-5ee7515658` (64 MiB). All 15 calibrations met the 5% reference tolerance. Verified every preview hash, coordinate and microphone match. Replayed five outputs in a fresh process with identical records. The 65 tests covering layouts, rooms, acoustics, audio, sources, spatial processing and the pilot passed with warnings treated as errors. These previews use synthetic material profiles and a hybrid reflection engine. Retain them separately from any future training manifest.
+
+## 2026-12-30 · Evaluation report
+
+Created [the five-page evaluation report](output/pdf/SSL-evaluation-report.pdf) from the saved development summaries and earlier pilot report. Checked 330 seed means against 990 fit records, all 66 group and budget summaries, seed variability and the first qualifying counts. Inspected all five rendered pages. The earlier classical pilot had its own test results. No CNN training, final refit or independent test scoring was performed for this report.
+
+## 2026-12-30 · CPU training with TDOA and masked labels
+
+The researcher authorized finer development increments, TDOA geometry and semi-supervision on CPU only. See [the follow-up methods](docs/semisupervised.md). Implemented the four-group matrix, masked observation streams, matched starting-state and sample checks, historical control reuse, restart guards and validation-only reporting. Verified all 255 allocations before launching at approximately 11:05 Shanghai time. The study includes 885 new fits plus 105 historical control scores. No test data, stopped trials or transferred weights are allowed.
+
+Launch command used once from the project root
+
+```sh
+VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m ssl_research.stage3.semi_run --execute --workers 8
+```
+
+Only an identical interrupted run can be resumed. Check the live process and progress before considering recovery. The first 36 audited fits passed data, order, hash and prediction checks. Synthetic trials reproduced identical fitted weights after hiding coordinates with NaNs and interrupting then resuming U and ST. The primary threshold remains 20 cm mean error. The common 480 positions check is descriptive only.
+
+**Completed at 12:00 Shanghai time. Do not resume.** All 885 new fits finished in 3,343 seconds using eight CPU workers. The full software suite passed 150 checks with warnings treated as errors. Ruff lint and formatting passed. Ran `.venv/bin/python -m ssl_research.stage3.semi_report` and visually checked the plot. Verified 990 trial records and 226,800 validation distances. C, T and ST reached the target at 900 labels, U at 1,200. ST at 840 was 20.0067 cm before display rounding. ST improved mean error over C at 900 by 4.15 mm. The secondary common subset changes the C crossing, so avoid inferring label savings. All test sets remained closed and the original study is preserved.
+
 ## 2026-12-30 · GitHub export preparation
 
 Prepared the project for a public code repository. The Git upload set contains 99 text files (622,545 bytes) including the previously untracked Stage 3 code, configurations, tests and written results. `git diff --check` and `git diff --cached --check` passed. A search of the upload set found no common credential patterns or personal email addresses. Added a README note that the ignored recordings, saved fits and generated charts remain local. No training or test scoring was run. Publishing to GitHub is pending repository access and a first commit.

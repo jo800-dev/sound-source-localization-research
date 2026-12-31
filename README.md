@@ -4,6 +4,24 @@
 
 **Study goal.** Find the minimum number of labeled 3D sound positions needed for the same independently confirmed localization accuracy, comparing a CNN with and without additional physics terms.
 
+## Four positions per clip and a matched CNN pilot
+
+[Finer label schedule](docs/four_positions.md#finer-label-schedule-between-480-and-960) adds planned measurements every 96 labels between 480 and 960. The intermediate budgets have no validation scores yet.
+
+[Pilot results and methods](docs/four_positions.md) for the five fixed-array rooms. All four groups first reached 20 cm validation error at 960 labeled positions. Training became unstable in 28 of 72 fits. The two groups with seven-microphone consistency avoided the extreme late failures. Both reserved test sets remained closed.
+
+## Feasibility of three new constraints
+
+[Acoustic checks and results](docs/constraint_checks.md) cover the original 2,400 development recordings and a matched pilot across five layouts. Filtered time windows were the most promising candidate for a future training comparison. The checks did not measure label savings or use either reserved test set.
+
+## Five room layouts with fixed microphones
+
+[View the floor plans and simulation instructions](docs/room_layouts.md). The new Pyroomacoustics previews use the same fixed cube and development coordinates. Run `.venv/bin/python -m ssl_research.layout_preview --check-only` to verify the 2,400 positions, or omit `--check-only` to render one development sound at two positions in each layout. The previews are separate from the original study.
+
+## CPU follow-up · Timing geometry and masked labels
+
+The [semi-supervised study](docs/semisupervised.md) compared four methods across 17 budgets from 30 to 2,400 labels. All 885 new CPU fits and 105 historical controls were verified. The baseline and both timing methods first reached 20 cm at **900 labels**. Semi-supervised timing reduced mean error by 4.15 mm at that budget. No smaller label requirement was demonstrated. Both test sets remain closed. [Open the four learning curves](runs/stage3/semisupervised-v1/validation/learning_curves.pdf).
+
 ## Completed · 525 development CNN fits
 
 [Explore the five learning curves](runs/stage3/two-positions/validation/label_curves.html) or [open the two-page PDF](runs/stage3/two-positions/validation/label_curves.pdf).

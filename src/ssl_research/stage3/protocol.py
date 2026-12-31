@@ -157,7 +157,11 @@ class Split:
 
 def split_for(rows, seed, budget, fold):
     check_index(rows)
-    extra = len(rows) == 2400 and fold in FOLDS and budget in range(540, 960, 60)
+    extra = (
+        len(rows) == 2400
+        and fold in FOLDS
+        and (budget in range(540, 960, 60) or budget in (30, 60, 90, 180, 360, 1200))
+    )
     require(
         (budget in budgets_for(rows) or extra) and fold in (*FOLDS, 0), "Invalid budget or fold"
     )
